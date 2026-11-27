@@ -64,7 +64,7 @@ oauth2:
     - phone_number_verified
     - representee
   refresh_token_hook:
-    url: https://session.localhost:15443/admin/token-refresh
+    url: https://session.local:15443/admin/token-refresh
     auth:
       type: api_key
       config:
