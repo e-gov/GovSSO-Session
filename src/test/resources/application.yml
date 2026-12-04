@@ -72,4 +72,6 @@ govsso:
     client-id: ee-test/GOV/87654321/generic-consumer
   security:
     cookie-signing-secret: fec1e8ee45b84f7f66824f7797f759f191c696020f5187744a1a3532935bd5ec
+    trusted-api-key-hashes:
+      - 2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b # SHA-256 of "secret"
   self-service-url: https://enduserselfservice.localhost:25443/

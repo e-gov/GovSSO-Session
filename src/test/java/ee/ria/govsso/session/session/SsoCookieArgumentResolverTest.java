@@ -2,14 +2,15 @@ package ee.ria.govsso.session.session;
 
 import ee.ria.govsso.session.configuration.properties.SecurityConfigurationProperties;
 import ee.ria.govsso.session.error.exceptions.SsoException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.MethodParameter;
 import org.springframework.web.context.request.NativeWebRequest;
 
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
+import java.util.List;
 
 import static ee.ria.govsso.session.error.ErrorCode.USER_INPUT;
 import static ee.ria.govsso.session.session.SsoCookie.COOKIE_NAME_GOVSSO;
@@ -28,7 +29,7 @@ class SsoCookieArgumentResolverTest {
     private static final MethodParameter mockMethodParameter = mock(MethodParameter.class);
     private static final NativeWebRequest mockNativeWebRequest = mock(NativeWebRequest.class);
     private static final HttpServletRequest mockHttpServletRequest = mock(HttpServletRequest.class);
-    private static final SecurityConfigurationProperties securityProperties = new SecurityConfigurationProperties("", SSO_COOKIE_SIGNING_SECRET, 3600, Collections.emptySet());
+    private static final SecurityConfigurationProperties securityProperties = new SecurityConfigurationProperties("", SSO_COOKIE_SIGNING_SECRET, 3600, Collections.emptySet(), List.of());
     private static final SsoCookieArgumentResolver resolver = new SsoCookieArgumentResolver(null, new SsoCookieSigner(securityProperties));
 
     @BeforeAll

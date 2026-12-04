@@ -27,4 +27,5 @@ public class FilterConfiguration {
         registrationBean.setOrder(Ordered.LOWEST_PRECEDENCE);
         return registrationBean;
     }
+
 }

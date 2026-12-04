@@ -52,11 +52,26 @@ class RefreshTokenHookControllerTest extends BaseTest {
     private final XRoadConfigurationProperties xRoadConfigurationProperties;
 
     @Test
+    void tokenRefresh_WhenAuthenticationMissing_Returns401() {
+        RefreshTokenHookRequest hookRequest = createRefreshTokenHookRequest(SESSION_ID, CLIENT_ID, List.of(SCOPE_OPENID));
+
+        given()
+                .request().body(hookRequest)
+                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .when()
+                .post(TOKEN_REFRESH_REQUEST_MAPPING)
+                .then()
+                .assertThat()
+                .statusCode(401);
+    }
+
+    @Test
     void tokenRefresh_WhenHydraRespondsWith404_ThrowsTechnicalGeneralError() {
         RefreshTokenHookRequest hookRequest = createRefreshTokenHookRequest(SESSION_ID, CLIENT_ID, List.of(SCOPE_OPENID));
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -80,6 +95,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -103,6 +119,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -126,6 +143,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -163,6 +181,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -194,6 +213,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -217,6 +237,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -260,6 +281,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -302,6 +324,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -344,6 +367,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -392,6 +416,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -430,6 +455,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -458,6 +484,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -482,6 +509,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -520,6 +548,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -555,6 +584,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -585,6 +615,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -608,6 +639,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -634,6 +666,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -670,6 +703,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -713,6 +747,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -748,6 +783,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
         given()
                 .request().body(hookRequest)
+                .header(VALID_AUTHENTICATION)
                 .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                 .when()
                 .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -781,6 +817,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
             given()
                     .request().body(hookRequest)
+                    .header(VALID_AUTHENTICATION)
                     .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                     .when()
                     .post(TOKEN_REFRESH_REQUEST_MAPPING)
@@ -813,6 +850,7 @@ class RefreshTokenHookControllerTest extends BaseTest {
 
             given()
                     .request().body(hookRequest)
+                    .header(VALID_AUTHENTICATION)
                     .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                     .when()
                     .post(TOKEN_REFRESH_REQUEST_MAPPING)

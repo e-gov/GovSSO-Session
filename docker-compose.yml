@@ -198,6 +198,7 @@ services:
       - govsso.tara.issuer-url=https://tara.localhost:16443
       - govsso.admin.host-url=https://admin.localhost:443/
       - govsso.security.cookie-signing-secret=exampleCookieSigningSecret123456
+      - govsso.security.trusted-api-key-hashes[0]=2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b # SHA-256 of "secret"
       - server.ssl.key-store-type=PKCS12
       - server.ssl.key-store=file:/var/certs/session.localhost.keystore.p12
       - server.ssl.key-store-password=changeit
@@ -475,6 +476,7 @@ services:
       - govsso-enduserselfservice.govsso-session.base-url=https://session.localhost:15443/
       - govsso-enduserselfservice.govsso-session.tls.trust-store=file:/var/certs/enduserselfservice.localhost.session.truststore.p12
       - govsso-enduserselfservice.govsso-session.tls.trust-store-password=changeit
+      - govsso-enduserselfservice.govsso-session.api-key=secret
       - tara.client-id=govsso-enduserselfservice
       - tara.client-secret=secret
       - tara.issuer-uri=https://tara.localhost:16443

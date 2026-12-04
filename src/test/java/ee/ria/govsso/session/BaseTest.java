@@ -9,12 +9,14 @@ import io.restassured.RestAssured;
 import io.restassured.builder.RequestSpecBuilder;
 import io.restassured.builder.ResponseSpecBuilder;
 import io.restassured.filter.log.ResponseLoggingFilter;
+import io.restassured.http.Header;
 import lombok.SneakyThrows;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpHeaders;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -31,6 +33,10 @@ import static org.springframework.http.HttpHeaders.ORIGIN;
 public abstract class BaseTest extends BaseTestLoggingAssertion {
 
     protected static final String TEST_LOGIN_CHALLENGE = "abcdeff098aadfccabcdeff098aadfcc";
+    protected static final String TEST_API_TOKEN = "secret";
+    protected static final Header VALID_AUTHENTICATION =
+            new Header(HttpHeaders.AUTHORIZATION, "Bearer " + TEST_API_TOKEN);
+
 
     public static final Map<String, Object> EXPECTED_RESPONSE_HEADERS_WITHOUT_CORS = new HashMap<>() {{
         put("X-XSS-Protection", "0");

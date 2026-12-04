@@ -1,14 +1,21 @@
 package ee.ria.govsso.session.configuration;
 
 import ee.ria.govsso.session.configuration.properties.SecurityConfigurationProperties;
+import ee.ria.govsso.session.filter.ApiTokenAuthenticationFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
@@ -20,11 +27,8 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 
-import static ee.ria.govsso.session.controller.AdminController.ADMIN_SESSIONS_BY_ID_REQUEST_MAPPING;
-import static ee.ria.govsso.session.controller.AdminController.ADMIN_SESSIONS_REQUEST_MAPPING;
 import static ee.ria.govsso.session.controller.ConsentInitController.CONSENT_INIT_REQUEST_MAPPING;
 import static ee.ria.govsso.session.controller.LoginInitController.LOGIN_INIT_REQUEST_MAPPING;
-import static ee.ria.govsso.session.controller.RefreshTokenHookController.TOKEN_REFRESH_REQUEST_MAPPING;
 import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS;
 import static org.springframework.http.HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN;
 import static org.springframework.http.HttpHeaders.ORIGIN;
@@ -35,26 +39,59 @@ import static org.springframework.http.HttpHeaders.ORIGIN;
 public class SecurityConfiguration {
 
     public static final String COOKIE_NAME_XSRF_TOKEN = "__Host-XSRF-TOKEN";
+    private static final String ADMIN_REQUEST_PATTERN = "/admin/**";
+    private static final int DEFAULT_FILTER_CHAIN_ORDER = 0;
+    private static final int ADMIN_FILTER_CHAIN_ORDER = DEFAULT_FILTER_CHAIN_ORDER - 1;
     private final SecurityConfigurationProperties securityConfigurationProperties;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity httpSecurity) {
+    @Order(ADMIN_FILTER_CHAIN_ORDER)
+    public SecurityFilterChain adminFilterChain(
+            HttpSecurity httpSecurity, SecurityConfigurationProperties securityConfigurationProperties) {
+        ApiTokenAuthenticationFilter apiTokenAuthenticationFilter =
+                new ApiTokenAuthenticationFilter(securityConfigurationProperties);
+        withCommonSettings(httpSecurity)
+                .securityMatcher(PathPatternRequestMatcher.pathPattern(ADMIN_REQUEST_PATTERN))
+                .addFilterBefore(apiTokenAuthenticationFilter, AuthenticationFilter.class)
+                .exceptionHandling(exceptionHandling -> exceptionHandling
+                        .authenticationEntryPoint(adminAuthenticationEntrypoint()))
+                .authorizeHttpRequests(authorizationManagerRequest -> authorizationManagerRequest
+                        .anyRequest().authenticated())
+                .sessionManagement(sessionManagement -> sessionManagement
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .requestCache(AbstractHttpConfigurer::disable)
+                .csrf(AbstractHttpConfigurer::disable);
+        return httpSecurity.build();
+    }
 
-        httpSecurity
+    @Bean
+    @Order(DEFAULT_FILTER_CHAIN_ORDER)
+    public SecurityFilterChain filterChain(HttpSecurity httpSecurity) {
+        withCommonSettings(httpSecurity)
+                .sessionManagement(AbstractHttpConfigurer::disable)
+                .csrf(csrf -> csrf
+                        .csrfTokenRepository(csrfTokenRepository())
+                        .csrfTokenRequestHandler(csrfRequestHandler()));
+
+        return httpSecurity.build();
+    }
+
+    private AuthenticationEntryPoint adminAuthenticationEntrypoint() {
+        return  (request, response, authException) -> {
+            response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+        };
+
+    }
+
+    private HttpSecurity withCommonSettings(HttpSecurity httpSecurity) {
+        return httpSecurity
                 .securityContext(AbstractHttpConfigurer::disable)
                 .anonymous(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .rememberMe(AbstractHttpConfigurer::disable)
                 .servletApi(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .sessionManagement(AbstractHttpConfigurer::disable)
-                .csrf(csrf -> csrf
-                        .ignoringRequestMatchers(
-                                PathPatternRequestMatcher.pathPattern(TOKEN_REFRESH_REQUEST_MAPPING),
-                                PathPatternRequestMatcher.pathPattern(ADMIN_SESSIONS_REQUEST_MAPPING),
-                                PathPatternRequestMatcher.pathPattern(ADMIN_SESSIONS_BY_ID_REQUEST_MAPPING))
-                        .csrfTokenRepository(csrfTokenRepository())
-                        .csrfTokenRequestHandler(csrfRequestHandler()))
                 .headers(headersConfigurer -> headersConfigurer
                         .addHeaderWriter(relaxedCorsHeaderWriter())
                         .xssProtection(xssConfig -> xssConfig
@@ -65,8 +102,6 @@ public class SecurityConfiguration {
                         .httpStrictTransportSecurity(hstsConfig -> hstsConfig
                                 .includeSubDomains(true)
                                 .maxAgeInSeconds(Duration.of(186, ChronoUnit.DAYS).toSeconds())));
-
-        return httpSecurity.build();
     }
 
     private CsrfTokenRepository csrfTokenRepository() {
