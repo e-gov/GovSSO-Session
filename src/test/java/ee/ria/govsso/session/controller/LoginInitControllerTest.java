@@ -124,6 +124,31 @@ class LoginInitControllerTest extends BaseTest {
     }
 
     @Test
+    void loginInit_WhenAcceptLanguageHeaderContainsManyLocales_CreatesSessionAndRedirects() {
+
+        HYDRA_MOCK_SERVER.stubFor(get(urlEqualTo("/admin/oauth2/auth/requests/login?login_challenge=" + TEST_LOGIN_CHALLENGE))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json; charset=UTF-8")
+                        .withBodyFile("mock_responses/mock_sso_oidc_login_request.json")));
+
+        // Tomcat rejects Accept-Language headers with more than 10 locales by default (maxLocaleCount).
+        String ssoCookieValue = given()
+                .param("login_challenge", TEST_LOGIN_CHALLENGE)
+                .header("Accept-Language", "et-EE,et;q=0.9,en-US;q=0.8,en;q=0.7,ru-RU;q=0.6,ru;q=0.5,fi-FI;q=0.4,fi;q=0.3,de-DE;q=0.2,de;q=0.1,fr;q=0.1,sv;q=0.1")
+                .when()
+                .get(LOGIN_INIT_REQUEST_MAPPING)
+                .then()
+                .assertThat()
+                .statusCode(302)
+                .header("Location", Matchers.matchesRegex("https:\\/\\/tara.localhost:10000\\/oidc\\/authorize\\?ui_locales=et&scope=openid\\+phone&acr_values=high&response_type=code&govsso_login_challenge=abcdeff098aadfccabcdeff098aadfcc&redirect_uri=https%3A%2F%2Finproxy.localhost%3A8000%2Flogin%2Ftaracallback&state=.*&nonce=.*&client_id=testclient123"))
+                .extract().cookie(COOKIE_NAME_GOVSSO);
+
+        SsoCookie ssoCookie = ssoCookieSigner.parseAndVerifyCookie(ssoCookieValue);
+        assertThat(ssoCookie.getLoginChallenge(), equalTo(TEST_LOGIN_CHALLENGE));
+    }
+
+    @Test
     void loginInit_WhenPromptEncoded_CreatesSessionAndRedirects() {
 
         HYDRA_MOCK_SERVER.stubFor(get(urlEqualTo("/admin/oauth2/auth/requests/login?login_challenge=" + TEST_LOGIN_CHALLENGE))
