@@ -63,7 +63,7 @@ public class SecurityConfigurationProperties {
     }
 
     private List<byte[]> parseTrustedApiKeyHashes(List<String> configuredValue) {
-        if (configuredValue == null) {
+        if (configuredValue == null || configuredValue.isEmpty()) {
             log.error("No trusted API key hashes configured, API endpoints will be unaccessable");
             return List.of();
         }
