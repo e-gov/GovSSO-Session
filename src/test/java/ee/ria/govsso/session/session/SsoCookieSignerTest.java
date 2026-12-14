@@ -53,6 +53,8 @@ class SsoCookieSignerTest extends BaseTest {
     private static final String SSO_COOKIE_HS256_SIGNATURE = "jRh0e21tAfmC64y6onwEGWHHjxrmrYwAOHvpzO6eC9U";
     private static final String VALID_SIGNATURE_SSO_COOKIE_VALUE = format("%s.%s.%s", SSO_COOKIE_HS256_HEADER, SSO_COOKIE_PAYLOAD, SSO_COOKIE_HS256_SIGNATURE);
     private static final String SSO_COOKIE_SIGNING_SECRET = "fec1e8ee45b84f7f66824f7797f759f191c696020f5187744a1a3532935bd5ec";
+    // Any non-empty list avoids the "No trusted API key hashes configured" error log, which would fail BaseTestLoggingAssertion
+    private static final String TRUSTED_API_KEY_HASH = "00";
     private final SsoCookieSigner ssoCookieSigner;
     private final SecurityConfigurationProperties securityConfigurationProperties;
 
@@ -124,7 +126,7 @@ class SsoCookieSignerTest extends BaseTest {
     @Test
     void constructorSsoCookieSigner_WhenInvalidSigningKeyLength_ThrowsTechnicalGeneralError() {
 
-        var securityProperties = new SecurityConfigurationProperties("", "x".repeat(31), 3600, Collections.emptySet(), List.of());
+        var securityProperties = new SecurityConfigurationProperties("", "x".repeat(31), 3600, Collections.emptySet(), List.of(TRUSTED_API_KEY_HASH));
 
 
         SsoException ex = assertThrows(SsoException.class,
@@ -140,7 +142,7 @@ class SsoCookieSignerTest extends BaseTest {
     @Test
     void constructorSsoCookieSigner_WhenNullSigningKey_ThrowsTechnicalGeneralError() {
 
-        var securityProperties = new SecurityConfigurationProperties("", null, 3600, Collections.emptySet(), List.of());
+        var securityProperties = new SecurityConfigurationProperties("", null, 3600, Collections.emptySet(), List.of(TRUSTED_API_KEY_HASH));
 
         SsoException ex = assertThrows(SsoException.class,
                 () -> new SsoCookieSigner(securityProperties));
